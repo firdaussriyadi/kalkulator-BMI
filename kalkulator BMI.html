@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator BMI</title>
+    <style>
+        /* Gaya dasar untuk body */
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        
+        /* Gaya untuk form */
+        form {
+            background: #f4f4f4;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Gaya untuk judul */
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        /* Gaya untuk input dan label */
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        /* Gaya untuk tombol */
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        /* Gaya untuk hasil */
+        #results {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        /* Gaya untuk pesan error */
+        .error {
+            color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        /* Gaya untuk kategori BMI */
+        .underweight {
+            color: #e67e22;
+            background: #fdebd0;
+        }
+        
+        .normal {
+            color: #27ae60;
+            background: #d5f5e3;
+        }
+        
+        .overweight {
+            color: #f39c12;
+            background: #fef5e7;
+        }
+        
+        .obese {
+            color: #c0392b;
+            background: #f9d6d2;
+        }
+        
+        /* Gaya untuk keterangan klasifikasi */
+        .classification {
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+    <!-- Judul utama aplikasi -->
+    <h1>Kalkulator BMI</h1>
+    
+    <!-- Form untuk input data BMI -->
+    <form id="bmiForm">
+        <!-- Grup input pertama: tinggi badan -->
+        <div class="input-group">
+            <!-- Label untuk input tinggi -->
+            <label for="height">Tinggi Badan (cm):</label>
+            <!-- Input field untuk tinggi (number type memastikan hanya angka) -->
+            <input type="number" id="height" placeholder="Masukkan tinggi dalam cm">
+        </div>
+        
+        <!-- Grup input kedua: berat badan -->
+        <div class="input-group">
+            <!-- Label untuk input berat -->
+            <label for="weight">Berat Badan (kg):</label>
+            <!-- Input field untuk berat -->
+            <input type="number" id="weight" placeholder="Masukkan berat dalam kg">
+        </div>
+        
+        <!-- Tombol submit untuk menghitung BMI -->
+        <button type="submit">Hitung BMI</button>
+        
+        <!-- Div untuk menampilkan hasil perhitungan -->
+        <div id="results"></div>
+    </form>
+
+    <script>
+        // Mengambil elemen form dari tag <form> menggunakan selector 'form'
+        //sintaks di bawah artinya Memilih tag <form> pertama yang ditemukan di halaman
+        const form = document.querySelector('form');  
+
+        // Menambahkan event listener untuk event submit pada form
+        form.addEventListener('submit', function(e) {
+            // Mencegah default behavior form (mencegah page reload)
+            e.preventDefault();
+            
+            // Mengambil nilai height dan weight, mengkonversi ke integer
+            const height = parseInt(document.querySelector('#height').value);
+            // '#height' artinya cari elemen yang memiliki id="height", lihat di form
+            const weight = parseInt(document.querySelector('#weight').value);
+            
+            // Mengambil elemen results untuk menampilkan output
+            const results = document.querySelector('#results');
+            
+            // Validasi input height:
+            // 1. Cek apakah kosong
+            // 2. Cek apakah kurang dari 0
+            // 3. Cek apakah bukan number (isNaN)
+            if((height === '') || (height < 0) || (isNaN(height))) {
+                // Jika invalid, tampilkan pesan error dan set className error (yang bikin tampilannya merah)
+                //innerHTML mengisi apa isi teksnya
+                //className mengatur bagaimana tampilannya (warna dan gaya)
+                results.innerHTML = "Masukkan tinggi yang valid";
+                results.className = "error"; //ini biar warnanya merah di tabel hasil
+                
+            } 
+            // Validasi input weight dengan kriteria sama seperti height
+            else if (weight === '' || weight < 0 || isNaN(weight)) {
+                results.innerHTML = "Masukkan berat yang valid";
+                results.className = "error";
+            } 
+            // Jika semua input valid
+            else {
+                // Menghitung BMI:
+                // 1. height*height untuk kuadrat tinggi
+                // 2. Dibagi 10000 untuk konversi cm² ke m²
+                // 3. weight dibagi hasil konversi di atas
+                // 4. toFixed(2) untuk membulatkan 2 angka desimal
+                const bmi = (weight / ((height*height)/10000)).toFixed(2);
+                
+                // Variabel untuk menyimpan klasifikasi BMI dan class CSS
+                let classification = '';
+                let categoryClass = '';
+                
+                // Logika klasifikasi BMI berdasarkan standar WHO
+                if (bmi < 18.5) {
+                    classification = 'Kurus (Underweight)';
+                    categoryClass = 'underweight';
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    classification = 'Normal (Healthy Weight)';
+                    categoryClass = 'normal';
+                } else if (bmi >= 25 && bmi < 30) {
+                    classification = 'Gemuk (Overweight)';
+                    categoryClass = 'overweight';
+                } else {
+                    classification = 'Obesitas (Obese)';
+                    categoryClass = 'obese';
+                }
+                
+                // Menampilkan hasil ke HTML:
+                // 1. Nilai BMI
+                // 2. Klasifikasi dalam div terpisah
+                // <span> adalah elemen inline, artinya tidak memulai baris baru dan hanya mengambil lebar sesuai kontennya.
+                results.innerHTML = `
+                    <span>BMI Anda: ${bmi}<span>
+                    <div class="classification">Kategori: ${classification}</div>
+                    <div class="categoryClass">Kategori: ${categoryClass}</div>
+                `;
+
+                // results.innerHTML = ...``
+                // Kode ini melakukan hal berikut: Mengganti seluruh isi yang ada di dalam elemen results dengan kode HTML baru yang diberikan.
+
+
+                // semua result sebelumnya akan diganti dengan categoryClass
+                results.className = categoryClass;
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+<!-- innerHTML mengisi apa isi teksnya.
+
+className mengatur bagaimana tampilannya (warna dan gaya).
+
+Alur Kerja (Contoh):
+Misalkan hasil BMI user adalah 17 (Underweight).
+
+Logika if-else akan men-set:
+
+classification = 'Kurus (Underweight)'
+
+categoryClass = 'underweight'
+
+Kode results.className = 'underweight'; dijalankan.
+
+Elemen <div id="results"> sekarang memiliki atribut class="underweight".
+
+Browser melihat hal ini dan langsung menerapkan semua gaya CSS yang didefinisikan untuk class .underweight ke elemen tersebut.
+
+Hasilnya, kotak hasil akan berwarna latar belakang orange muda (#fdebd0) dengan teks berwarna orange (#e67e22). -->
